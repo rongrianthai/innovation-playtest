@@ -27,4 +27,5 @@ function change(msg){cancelBench(msg);result=null;$('result').textContent=hint;l
 Promise.all(Object.entries(DATA).map(([k,v])=>new Promise((resolve,reject)=>{let im=new Image();im.onload=()=>{imgs[k]=im;resolve();};im.onerror=reject;im.src=v;}))).then(()=>{bake();makeGround();setup(10);ready=true;$('load').hidden=true;requestAnimationFrame(frame);}).catch(()=>{$('load').textContent='โหลดกราฟิกไม่สำเร็จ กรุณาเปิดไฟล์ใหม่';});
 window.forestLabStatus=()=>({ready,level,trees:trees.length,visible,wind,mode,overview,world:{...world},player:{...P},camera:{...cam},blocked:blocked(P.x,P.y),positions:trees.map(t=>({x:t.x,y:t.y,kind:kindOf(t)})),counts:{oak:trees.filter(t=>kindOf(t)==='oak').length,pine:trees.filter(t=>kindOf(t)==='pine').length},cachedSprites:Object.keys(cached).length,bench:bench?{total:bench.total}:null,result:result?{...result}:null});
 window.mixedForestDiagnostics=()=>({art:treeArt,collision:trees.map(t=>({center:blocked(t.x,t.y-10),kind:kindOf(t)})),static:!wind});
-</script></body></html>
+</script><!-- GitHub Pages deployment retry V1.1.3.1 -->
+</body></html>
