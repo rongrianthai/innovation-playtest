@@ -21,7 +21,7 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -85,3 +85,31 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Verify live published files
+        shell: bash
+        env:
+          SITE_URL: https://rongrianthai.github.io/innovation-playtest
+        run: |
+          set -euo pipefail
+          site="$RUNNER_TEMP/playtest-site"
+          target="DEPLOYABLE_BASE_ACTION_LAB_V371.html"
+          test -f "$site/$target"
+          test -f "$site/index.html"
+          for attempt in {1..10}; do
+            ok=1
+            for file in index.html "$target"; do
+              url="$SITE_URL/$file?deploy=$GITHUB_SHA-$GITHUB_RUN_ATTEMPT-$attempt"
+              if curl --fail --silent --show-error --location --max-time 15 -H 'Cache-Control: no-cache' "$url" -o "$RUNNER_TEMP/live-$file" && cmp -s "$site/$file" "$RUNNER_TEMP/live-$file"; then
+                echo "Live file matches deployed artifact: $file"
+              else
+                echo "Live file missing or differs: $file (attempt $attempt)"
+                ok=0
+              fi
+            done
+            if [ "$ok" = 1 ]; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Pages deployment reported success but live files do not match the staged artifact"
+          exit 1
